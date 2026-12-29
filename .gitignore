@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-test.mjs
+.env*
+.openai/
+.dev.vars*
+*.log
+*.pem
+*.key
+rmapi.conf
+.rmapi

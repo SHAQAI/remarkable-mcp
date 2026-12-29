@@ -1,0 +1,18 @@
+{
+  "name": "remarkable-mcp-source",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bash scripts/check.sh",
+    "build": "bash scripts/build.sh"
+  },
+  "dependencies": {
+    "rmapi-js": "14.4.3",
+    "pdf-lib": "1.17.1",
+    "esbuild": "0.25.12",
+    "pako": "1.0.11",
+    "crc-32": "1.2.2"
+  },
+  "version": "2.0.0",
+  "license": "MIT"
+}

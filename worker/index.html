@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>remarkable · Paper Pure</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f3ed;
+      color: #152f2b;
+      font: 16px/1.5 system-ui;
+      margin: 0;
+    }
+    main {
+      max-width: 530px;
+      margin: 5vh auto;
+      padding: 24px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font: bold 28px Georgia;
+    }
+    header span {
+      margin-left: auto;
+      font: 11px system-ui;
+      letter-spacing: 2px;
+    }
+    h1 {
+      font: normal 40px/1.12 Georgia;
+      letter-spacing: -1px;
+      margin: 42px 0 16px;
+    }
+    article {
+      padding: 24px;
+      background: white;
+      border-radius: 20px;
+      margin-top: 24px;
+      border: 1px solid #deded5;
+    }
+    input,
+    button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #b7c8bf;
+      border-radius: 10px;
+      font: inherit;
+      margin: 10px 0;
+    }
+    button {
+      background: #144f45;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    a {
+      color: #175b51;
+      font-weight: 600;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 24px;
+    }
+    small,
+    footer {
+      display: block;
+      color: #546561;
+      font-size: 14px;
+    }
+    footer {
+      margin-top: 22px;
+    }
+    #msg {
+      color: #7b401f;
+      font-weight: 600;
+    }
+    #code {
+      letter-spacing: 6px;
+      text-align: center;
+      font-size: 22px;
+    }
+    #remove {
+      background: none;
+      color: #714021;
+      border: 0;
+      font-size: 14px;
+    }
+    p {
+      margin: 10px 0;
+    }
+    svg {
+      width: 37px;
+    }
+  </style>
+  <main>
+    <header>
+      <svg viewBox="0 0 40 40">
+        <rect width="40" height="40" rx="11" fill="#144f45" />
+        <path
+          d="M9 29Q29 5 29 11T17 25Q9 35 32 25"
+          stroke="#fff"
+          stroke-width="2.6"
+          fill="none"
+        /></svg
+      >remarkable<span>PAPER PURE</span>
+    </header>
+    <h1 id="heading">Vincula tu reMarkable</h1>
+    <p role="status" id="msg">Comprobando la conexión…</p>
+    <article id="pair">
+      <a
+        href="https://my.remarkable.com/device/browser/connect"
+        target="_blank"
+        rel="noopener noreferrer"
+        >1. Obtener código en reMarkable ↗</a
+      >
+      <p>
+        Elige «Continuar con Google» con tu cuenta habitual. Copia el código
+        temporal y regresa aquí.
+      </p>
+      <form id="linkform">
+        <label for="code">2. Introduce el código</label
+        ><input
+          id="code"
+          type="password"
+          maxlength="8"
+          minlength="8"
+          autocomplete="off"
+          required
+          placeholder="••••••••"
+        />
+        <button>Vincular cuenta</button>
+      </form>
+      <small
+        >Al vincular, autorizas el acceso a tu biblioteca. remarkable guarda
+        cifrada la credencial de dispositivo. El código temporal se usa una sola
+        vez.</small
+      >
+    </article>
+    <article hidden id="upload">
+      <b>Desde ChatGPT</b>
+      <p>
+        Selecciona @remarkable y escribe «Lee mis anotaciones de la página 1 de
+        [título]». Después puedes pedir una versión corregida en un PDF nuevo.
+      </p>
+      <form id="sendform">
+        <label for="file">O sube un PDF de hasta 8 MB</label
+        ><input required id="file" type="file" accept=".pdf" /><button>
+          Enviar PDF
+        </button>
+      </form>
+      <a href="https://app.remarkable.com/" target="_blank" rel="noopener"
+        >Ver mi biblioteca ↗</a
+      >
+    </article>
+    <button hidden id="remove" style="display: none">
+      Desvincular de remarkable
+    </button>
+    <footer>
+      Integración privada e independiente de reMarkable. Los documentos se
+      procesan durante el envío. Para revocar el acceso del dispositivo, usa tu
+      cuenta de reMarkable.
+    </footer>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id);
+    async function call(path, body = {}) {
+      document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      el("msg").textContent = "Un momento…";
+      try {
+        const res = await fetch("/" + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-remarkable": "1" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw Error();
+        const v = await res.json();
+        el("msg").textContent = v.text.startsWith("Vincula tu cuenta")
+          ? ""
+          : v.text;
+        if (!v.isError) {
+          el("pair").hidden = v.linked;
+          el("upload").hidden = !v.linked;
+          el("heading").textContent = v.linked
+            ? "Envía a tu reMarkable"
+            : "Vincula tu reMarkable";
+        }
+        el("remove").style.display = v.linked || v.isError ? "block" : "none";
+      } catch {
+        el("msg").textContent =
+          "No se pudo acceder. Abre esta página con tu cuenta de ChatGPT.";
+      } finally {
+        document
+          .querySelectorAll("button")
+          .forEach((b) => (b.disabled = false));
+      }
+    }
+    el("linkform").onsubmit = (e) => {
+      e.preventDefault();
+      const code = el("code").value.trim();
+      el("code").value = "";
+      call("pair", { code });
+    };
+    el("sendform").onsubmit = (e) => {
+      e.preventDefault();
+      let f = el("file").files[0];
+      if (f.size > 8000000) {
+        el("msg").textContent = "El PDF supera los 8 MB.";
+        return;
+      }
+      const r = new FileReader();
+      r.onload = () =>
+        call("upload", {
+          pdf: r.result.split(",")[1],
+          title: f.name.replace(/\.pdf$/i, ""),
+        });
+      r.readAsDataURL(f);
+    };
+    el("remove").onclick = () => {
+      if (confirm("¿Eliminar la credencial guardada en remarkable?"))
+        call("disconnect");
+    };
+    call("status");
+  </script>
+</html>
