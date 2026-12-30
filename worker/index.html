@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
@@ -113,21 +113,21 @@
         /></svg
       >remarkable<span>PAPER PURE</span>
     </header>
-    <h1 id="heading">Vincula tu reMarkable</h1>
-    <p role="status" id="msg">Comprobando la conexión…</p>
+    <h1 id="heading">Pair your reMarkable</h1>
+    <p role="status" id="msg">Checking your connection…</p>
     <article id="pair">
       <a
         href="https://my.remarkable.com/device/browser/connect"
         target="_blank"
         rel="noopener noreferrer"
-        >1. Obtener código en reMarkable ↗</a
+        >1. Get a code from reMarkable ↗</a
       >
       <p>
-        Elige «Continuar con Google» con tu cuenta habitual. Copia el código
-        temporal y regresa aquí.
+        Sign in with your usual account, including Google if applicable. Copy
+        the one-time code and come back here.
       </p>
       <form id="linkform">
-        <label for="code">2. Introduce el código</label
+        <label for="code">2. Enter the code</label
         ><input
           id="code"
           type="password"
@@ -137,44 +137,40 @@
           required
           placeholder="••••••••"
         />
-        <button>Vincular cuenta</button>
+        <button>Pair account</button>
       </form>
       <small
-        >Al vincular, autorizas el acceso a tu biblioteca. remarkable guarda
-        cifrada la credencial de dispositivo. El código temporal se usa una sola
-        vez.</small
+        >Pairing grants access to your library. The server encrypts the device
+        credential. The pairing code is single-use.</small
       >
     </article>
     <article hidden id="upload">
-      <b>Desde ChatGPT</b>
+      <b>In ChatGPT</b>
       <p>
-        Selecciona @remarkable y escribe «Lee mis anotaciones de la página 1 de
-        [título]». Después puedes pedir una versión corregida en un PDF nuevo.
+        Select @remarkable and ask it to read your notes on page 1 of a document
+        by title. You can then save a revised PDF.
       </p>
       <form id="sendform">
-        <label for="file">O sube un PDF de hasta 8 MB</label
+        <label for="file">Upload a PDF up to 8 MB</label
         ><input required id="file" type="file" accept=".pdf" /><button>
-          Enviar PDF
+          Send PDF
         </button>
       </form>
       <a href="https://app.remarkable.com/" target="_blank" rel="noopener"
-        >Ver mi biblioteca ↗</a
+        >Open my library ↗</a
       >
     </article>
-    <button hidden id="remove" style="display: none">
-      Desvincular de remarkable
-    </button>
+    <button hidden id="remove" style="display: none">Disconnect</button>
     <footer>
-      Integración privada e independiente de reMarkable. Los documentos se
-      procesan durante el envío. Para revocar el acceso del dispositivo, usa tu
-      cuenta de reMarkable.
+      Independent private integration. Documents are processed during upload.
+      Revoke device access in your reMarkable account.
     </footer>
   </main>
   <script>
     const el = (id) => document.getElementById(id);
     async function call(path, body = {}) {
       document.querySelectorAll("button").forEach((b) => (b.disabled = true));
-      el("msg").textContent = "Un momento…";
+      el("msg").textContent = "Please wait…";
       try {
         const res = await fetch("/" + path, {
           method: "POST",
@@ -183,20 +179,19 @@
         });
         if (!res.ok) throw Error();
         const v = await res.json();
-        el("msg").textContent = v.text.startsWith("Vincula tu cuenta")
+        el("msg").textContent = v.text.startsWith("Pair your account")
           ? ""
           : v.text;
         if (!v.isError) {
           el("pair").hidden = v.linked;
           el("upload").hidden = !v.linked;
           el("heading").textContent = v.linked
-            ? "Envía a tu reMarkable"
-            : "Vincula tu reMarkable";
+            ? "Send to reMarkable"
+            : "Pair your reMarkable";
         }
         el("remove").style.display = v.linked || v.isError ? "block" : "none";
       } catch {
-        el("msg").textContent =
-          "No se pudo acceder. Abre esta página con tu cuenta de ChatGPT.";
+        el("msg").textContent = "Open this page while signed in to ChatGPT.";
       } finally {
         document
           .querySelectorAll("button")
@@ -213,7 +208,7 @@
       e.preventDefault();
       let f = el("file").files[0];
       if (f.size > 8000000) {
-        el("msg").textContent = "El PDF supera los 8 MB.";
+        el("msg").textContent = "The PDF exceeds 8 MB.";
         return;
       }
       const r = new FileReader();
@@ -225,8 +220,7 @@
       r.readAsDataURL(f);
     };
     el("remove").onclick = () => {
-      if (confirm("¿Eliminar la credencial guardada en remarkable?"))
-        call("disconnect");
+      if (confirm("Remove the stored device credential?")) call("disconnect");
     };
     call("status");
   </script>

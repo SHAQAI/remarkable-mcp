@@ -1,4 +1,5 @@
-import { deflate } from "pako";
+import pako from "pako";
+const { deflate } = pako;
 import CRC from "crc-32";
 import { PDFDocument, decodePDFRawStream } from "pdf-lib";
 const join = (...parts) => {
@@ -87,7 +88,7 @@ export async function original(data, index) {
       );
       result.push({
         y: Math.round((1 - Number(m[2]) / page.getHeight()) * 1872),
-        linea: line,
+        line: line,
       });
     }
   }
@@ -139,11 +140,11 @@ export async function readPage(api, doc, n) {
   );
   const content = [],
     meta = {
-      titulo: doc.visibleName,
-      pagina: n,
+      title: doc.visibleName,
+      page: n,
       total,
-      trazos: lines.length,
-      subrayados: highlights,
+      strokes: lines.length,
+      highlights: highlights,
     };
   const pdf = entries.find((x) => x.id.endsWith(".pdf"));
   if (pdf && pdf.size <= 8000000) {
@@ -152,12 +153,12 @@ export async function readPage(api, doc, n) {
         await api.getPdf(doc.ref),
         pages[n - 1]?.redir?.value ?? n - 1,
       );
-      if (rows.length) meta.lineas_pdf = rows;
+      if (rows.length) meta.pdfLines = rows;
     } catch {}
   }
-  if (pdf && !meta.lineas_pdf)
-    meta.aviso =
-      "Texto base no extraíble. Para interpretar cambios en contexto, pide el PDF original.";
+  if (pdf && !meta.pdfLines)
+    meta.warning =
+      "Source text unavailable. Ask for the original PDF to interpret changes in context.";
   if (lines.length)
     content.push({
       type: "image",
