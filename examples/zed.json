@@ -1,0 +1,11 @@
+{
+  "context_servers": {
+    "remarkable": {
+      "command": "node",
+      "args": [
+        "/absolute/path/remarkable-mcp/local/server.mjs",
+        "serve"
+      ]
+    }
+  }
+}

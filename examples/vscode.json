@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "remarkable": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "/absolute/path/remarkable-mcp/local/server.mjs",
+        "serve"
+      ]
+    }
+  }
+}
