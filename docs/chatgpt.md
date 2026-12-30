@@ -4,6 +4,14 @@
 
 Use a **private ChatGPT Sites project** for ChatGPT web or mobile. The local Node process runs on your computer and cannot be reached by typing a localhost URL into ChatGPT.
 
+## Public directory
+
+The code is public on GitHub. The ChatGPT installation is private. There is no public directory listing or shared sign-in endpoint.
+
+[OpenAI’s plugin guidelines, section 3.5(b)](https://developers.openai.com/plugins/plugin-guidelines) exclude plugins whose primary purpose is to act as an unofficial connector to a third-party service. This project uses an unofficial reMarkable Cloud API via rmapi-js. Publishing the source under MIT does not grant authorization from reMarkable.
+
+Before pursuing a directory listing, establish an officially authorized integration with reMarkable and confirm eligibility with OpenAI. For a hosted submission, the [submission guide](https://developers.openai.com/plugins/deploy/submission) also calls for a verified publisher, a stable HTTPS endpoint and verified domain, supported authentication, a published privacy policy and a dedicated reviewer account with sample data. The current Worker relies on ChatGPT Sites identity. Keep the private Site and its credentials out of any public submission.
+
 ## Already have a private plugin?
 
 Open a new chat in the same account and workspace. Type `@`, choose your plugin and ask it to check the connection. If it is missing, open [Plugins](https://chatgpt.com/plugins), look under your personal plugins and choose **Install** or **Connect** if offered. The name depends on what you called the project. Skip deployment if the existing version meets your needs.
@@ -12,7 +20,7 @@ Open a new chat in the same account and workspace. Type `@`, choose your plugin 
 
 You need access to Plugin Creator, ChatGPT Sites, private publishing, MCP, a D1 database and runtime secrets. Managed workspaces can restrict these features. Check [OpenAI’s plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) and [MCP setup](https://developers.openai.com/codex/mcp/). Use a desktop browser for setup.
 
-1. [Download the source ZIP](https://remarkable-mcp-source.tiledmural256.chatgpt.site/remarkable-mcp-1.0.0.zip) or clone the repository. Review the code. Attach the source ZIP to a new conversation with **@Plugin Creator**. Never attach credentials, a home directory or a database dump.
+1. [Download the source ZIP](https://github.com/SHAQAI/remarkable-mcp/archive/refs/tags/v1.0.0.zip) or clone the repository. Review the code. Attach the source ZIP to a new conversation with **@Plugin Creator**. Never attach credentials, a home directory or a database dump.
 2. Use the following request. Review the proposed permissions and confirm that the audience is owner-only.
 
 > Create a private ChatGPT Sites plugin called remarkable from the attached source. Use the existing Worker ESM implementation in worker/main.js and the project’s build script. Keep the new Site’s own project ID. Use hosting.example.json for the D1 binding DB and the mcp capability. Configure REMARKABLE_KEY as a secret using 32 cryptographically random bytes encoded in base64. Generate it in the runtime setup and never print it or commit it. Run npm ci --ignore-scripts, npm test and npm run build. Publish privately, check tools/list and give me the private pairing page. Keep all user data and secrets out of the source.
