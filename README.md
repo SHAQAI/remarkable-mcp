@@ -4,7 +4,7 @@
 
 Send a draft to your reMarkable, mark it up by hand, and ask your AI assistant to read the annotations. Save the revised text as a separate PDF while keeping the annotated original.
 
-[ChatGPT](docs/chatgpt.md) · [Codex](docs/clients.md#codex) · [OpenCode](docs/clients.md#opencode) · [All clients](docs/clients.md) · [Tool reference](docs/tools.md) · [Security](SECURITY.md)
+[ChatGPT](docs/chatgpt.md) · [Codex](docs/clients.md#codex) · [OpenCode](docs/clients.md#opencode) · [Claude Code](docs/clients.md#claude-code) · [Claude Desktop](docs/clients.md#claude-desktop) · [All clients](docs/clients.md) · [Tool reference](docs/tools.md) · [Security](SECURITY.md)
 
 Independent, MIT-licensed software. Uses the unofficial reMarkable Cloud API through [rmapi-js](https://github.com/erikbrinkman/rmapi-js). No affiliation with reMarkable or OpenAI.
 
@@ -18,9 +18,13 @@ Independent, MIT-licensed software. Uses the unofficial reMarkable Cloud API thr
 
 Each installation uses your own reMarkable account. This repository provides source code. There is no shared pairing service, public MCP endpoint or one-click directory installation.
 
+[Why isn’t this in the public ChatGPT directory?](docs/chatgpt.md#public-directory)
+
 ## Local quickstart
 
-Download the [1.0.0 source ZIP](https://remarkable-mcp-source.tiledmural256.chatgpt.site/remarkable-mcp-1.0.0.zip) and extract it, or use the Git commands below once the tag is available. If you use the ZIP, start at `npm ci` in the extracted folder.
+### 1. Install and pair once
+
+Download the [1.0.0 source ZIP](https://github.com/SHAQAI/remarkable-mcp/archive/refs/tags/v1.0.0.zip) and extract it, or use the Git commands below. If you use the ZIP, start at `npm ci` in the extracted folder.
 
 Install [Node.js](https://nodejs.org/) 22 or 24, npm and Git. Run these commands in a terminal on the computer that runs your MCP client.
 
@@ -33,22 +37,47 @@ npm run pair
 
 Open [the official pairing page](https://my.remarkable.com/device/browser/connect). Sign in with your usual account, including Google if applicable. Paste the eight-character code into the hidden **terminal prompt** and press Enter. Keep the code out of chats, shell commands and configuration files.
 
-Choose **one** command below from the repository root in Bash or zsh. Each command registers the same read-only server. [Windows and other clients](docs/clients.md) have separate examples.
+### 2. Add remarkable to your client
+
+Run **one** command from inside the `remarkable-mcp` folder in Bash or zsh. Choose your access level before registering. [Windows PowerShell instructions](docs/clients.md#windows-powershell) are available.
+
+**[Codex](docs/clients.md#codex)**
 
 ```sh
-# Codex CLI
+# Read only
 codex mcp add remarkable -- node "$PWD/local/server.mjs" serve
 
-# OpenCode
-opencode mcp add remarkable -- node "$PWD/local/server.mjs" serve
-
-# Claude Code
-claude mcp add --transport stdio --scope user remarkable -- node "$PWD/local/server.mjs" serve
+# Or enable PDF creation and revisions
+codex mcp add remarkable -- node "$PWD/local/server.mjs" serve --allow-writes
 ```
 
-Restart your client and ask **“Use remarkable to check my cloud connection.”** A successful call reports a count without revealing document titles. Pairing alone does not register a server.
+**[Claude Code](docs/clients.md#claude-code)**
 
-**To send or revise PDFs**, append `--allow-writes` after `serve` in the launch command. If already registered, edit the existing entry and restart the client. Keep per-call approvals enabled. The flag applies only to local clients. ChatGPT Sites exposes all five tools.
+```sh
+# Read only
+claude mcp add --transport stdio --scope user remarkable -- node "$PWD/local/server.mjs" serve
+
+# Or enable PDF creation and revisions
+claude mcp add --transport stdio --scope user remarkable -- node "$PWD/local/server.mjs" serve --allow-writes
+```
+
+**[OpenCode](docs/clients.md#opencode)**
+
+```sh
+# Read only
+opencode mcp add remarkable -- node "$PWD/local/server.mjs" serve
+
+# Or enable PDF creation and revisions
+opencode mcp add remarkable -- node "$PWD/local/server.mjs" serve --allow-writes
+```
+
+**Using a desktop app?** Follow the setup for [Claude Desktop](docs/clients.md#claude-desktop), [Cursor, Gemini CLI or Cline](docs/clients.md#cursor-gemini-cli-and-cline), [VS Code](docs/clients.md#vs-code-with-github-copilot) or [Zed](docs/clients.md#zed). For [ChatGPT](docs/chatgpt.md), use a private installation.
+
+Already added the server? Edit its existing arguments instead of adding it twice. Keep per-call approvals enabled. The write flag enables creating new PDFs from text and saving separate revisions. It does not grant access to arbitrary local files.
+
+### 3. Verify the connection
+
+Restart the client. Check `/mcp` in Codex or Claude Code, or run `opencode mcp list` in a terminal. Ask **“Use remarkable to run connection_status. Return only the document count.”** A count, even zero, confirms cloud access. If the tool is missing, [check the client configuration](docs/clients.md#troubleshooting).
 
 ## Try a review cycle
 
