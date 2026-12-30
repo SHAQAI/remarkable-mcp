@@ -9,3 +9,6 @@ dist-test.mjs
 *.key
 rmapi.conf
 .rmapi
+.remarkable-mcp/
+.vscode/
+.cursor/

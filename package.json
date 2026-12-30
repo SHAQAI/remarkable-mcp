@@ -3,16 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bash scripts/check.sh",
-    "build": "bash scripts/build.sh"
+    "test": "bash scripts/check.sh && node local/test.mjs",
+    "build": "bash scripts/build.sh",
+    "pair": "node local/server.mjs pair",
+    "unpair": "node local/server.mjs unpair",
+    "start": "node local/server.mjs serve"
   },
   "dependencies": {
-    "rmapi-js": "14.4.3",
-    "pdf-lib": "1.17.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "crc-32": "1.2.2",
     "esbuild": "0.25.12",
     "pako": "1.0.11",
-    "crc-32": "1.2.2"
+    "pdf-lib": "1.17.1",
+    "rmapi-js": "14.4.3"
   },
-  "version": "2.0.0",
-  "license": "MIT"
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
 }

@@ -9,32 +9,30 @@ let req = (method, headers = {}) =>
         jsonrpc: "2.0",
         id: 1,
         method,
-        params: { name: "estado_remarkable" },
+        params: { name: "connection_status" },
       }),
     }),
     {},
   );
 assert.equal((await (await req("tools/list")).json()).result.tools.length, 5);
 assert.equal((await req("tools/call")).status, 403);
-let bytes = await makePdf("Prueba", "Envío a la nube. ¿Funciona? ".repeat(60));
+let bytes = await makePdf("Sample", "Cloud upload. Does it work? ".repeat(60));
 assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
 let api = {
   raw: {
     getEntries: async () => ({ entries: [{ id: "a.metadata" }] }),
-    getText: async () => JSON.stringify({ visibleName: "Prueba" }),
+    getText: async () => JSON.stringify({ visibleName: "Sample" }),
   },
   putPdf: async () => ({ id: "123" }),
   listRefs: async () => [{ id: "123" }],
 };
-assert.match(await send(api, "Prueba", bytes), /Ya existe/);
-assert.match(await send(api, "Nuevo", bytes), /verificado/);
-await assert.rejects(
-  send({ ...api, listRefs: async () => [] }, "Nuevo", bytes),
-);
-console.log("Pruebas básicas OK");
+assert.match(await send(api, "Sample", bytes), /Title already exists/);
+assert.match(await send(api, "New", bytes), /verified/);
+await assert.rejects(send({ ...api, listRefs: async () => [] }, "New", bytes));
+console.log("Basic checks passed");
 import { readPage, original, parseNotes } from "./dist-test.mjs";
 let rows = await original(bytes, 0);
-assert(rows.some((x) => x.linea.includes("Envío")));
+assert(rows.some((x) => x.line.includes("Cloud")));
 const stroke = {
   tool: 2,
   points: [
@@ -48,7 +46,7 @@ let page = {
     {
       items: [
         { kind: "line", line: stroke },
-        { kind: "glyph", glyph: { text: "texto" } },
+        { kind: "glyph", glyph: { text: "text" } },
       ],
     },
     { visible: false, items: [{ kind: "line", line: stroke }] },
@@ -72,13 +70,13 @@ let mock = {
     getRm: async () => page,
   },
 };
-const doc = { ref: { id: "d" }, visibleName: "Prueba" };
+const doc = { ref: { id: "d" }, visibleName: "Sample" };
 let output = await readPage(mock, doc, 1);
-assert.equal(JSON.parse(output[0].text).trazos, 1);
-assert.deepEqual(JSON.parse(output[0].text).subrayados, ["texto"]);
+assert.equal(JSON.parse(output[0].text).strokes, 1);
+assert.deepEqual(JSON.parse(output[0].text).highlights, ["text"]);
 assert(output[1].data.startsWith("iVBOR"));
 await assert.rejects(readPage(mock, doc, 3), RangeError);
-console.log("Pruebas de anotaciones OK");
+console.log("Annotation checks passed");
 const identity = { "oai-authenticated-user-id": "synthetic-test-user" };
 const db = {
   prepare() {
@@ -112,7 +110,7 @@ const unlinked = await app.fetch(
       id: 3,
       jsonrpc: "2.0",
       method: "tools/call",
-      params: { name: "estado_remarkable" },
+      params: { name: "connection_status" },
     }),
   }),
   {
@@ -123,4 +121,12 @@ const unlinked = await app.fetch(
   },
 );
 assert.match((await unlinked.json()).result.content[0].text, /example.org/);
-console.log("Pruebas de aislamiento OK");
+console.log("Isolation checks passed");
+const init = await app.fetch(new Request("https://example.org/mcp", {
+  method: "POST",
+  body: JSON.stringify({
+    jsonrpc: "2.0", id: 4, method: "initialize",
+    params: { protocolVersion: "2025-06-18" }
+  })
+}), {});
+assert.equal((await init.json()).result.serverInfo.version, "1.0.0");
