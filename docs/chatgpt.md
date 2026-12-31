@@ -10,7 +10,7 @@ Use a **private ChatGPT Sites project** for ChatGPT web or mobile. The local Nod
 
 Use ChatGPT on the web. This route requires access to Plugin Creator, ChatGPT Sites, private publishing, MCP, a D1 database and runtime secrets. Availability depends on your account and workspace. [OpenAI plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)
 
-1. [Download the v1.2.0 source ZIP](https://github.com/SHAQAI/remarkable-mcp/archive/refs/tags/v1.2.0.zip). This is source code. Attach it to a conversation instead of using **Add ZIP file**, which expects an exported plugin package.
+1. [Download the v1.3.0 source ZIP](https://github.com/SHAQAI/remarkable-mcp/archive/refs/tags/v1.3.0.zip). This is source code. Attach it to a conversation instead of using **Add ZIP file**, which expects an exported plugin package.
 2. Open [Plugins](https://chatgpt.com/plugins), install **Plugin Creator** if prompted and start a chat with `@plugin-creator`.
 3. Attach the ZIP, copy the prompt below and send it. Do not include pairing codes, passwords or keys.
 
