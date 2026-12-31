@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/). Patch releases fix compatible bugs, minor releases add compatible features and major releases introduce breaking changes. Preview builds do not count as releases.
 
-## Unreleased
+## 1.2.0 — 2026-12-31
 
 - Add the read-only `list_documents` tool to browse folders and documents page by page, so assistants can find the exact title without guessing a search term.
 - Add the local `send_pdf_file` tool, enabled with `--allow-writes --pdf-dir <folder>`, to upload an existing PDF unchanged.
