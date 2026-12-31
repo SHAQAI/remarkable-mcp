@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/). Patch releases fix compatible bugs, minor releases add compatible features and major releases introduce breaking changes. Preview builds do not count as releases.
 
+## Unreleased
+
+- Add a standalone mode for Cloudflare Workers, enabled with `STANDALONE = "1"` in `wrangler.example.toml`. The personal key is the only identity, so the setup page works without ChatGPT sign-in and identity headers are ignored. See [Host on Cloudflare Workers](docs/cloudflare.md).
+
 ## 1.4.0 — 2026-12-31
 
 - Add the `/remote` endpoint to the Worker so clients such as Meta Muse, Codex CLI, Claude Code and OpenCode get the same tools as the ChatGPT plugin, including `list_documents`, Markdown PDFs and `send_pdf_file`.
