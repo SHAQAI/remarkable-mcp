@@ -14,7 +14,7 @@ let req = (method, headers = {}) =>
     }),
     {},
   );
-assert.equal((await (await req("tools/list")).json()).result.tools.length, 5);
+assert.equal((await (await req("tools/list")).json()).result.tools.length, 6);
 assert.equal((await req("tools/call")).status, 403);
 let bytes = await makePdf("Sample", "Cloud upload. Does it work? ".repeat(60));
 assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");

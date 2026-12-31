@@ -2,12 +2,13 @@
 
 [README](../README.md) · [Clients](clients.md) · [ChatGPT](chatgpt.md)
 
-The local default exposes three read tools. Local write mode and the private ChatGPT plugin expose five. The [remote service](../README.md#remote-clients) allows three or five according to your personal key. Anonymous tool discovery can list five tools but grants no access to documents. The names below are the server names before any client prefix. Arguments are required. The server rejects extra keys.
+The local default exposes four read tools. Local write mode and the private ChatGPT plugin expose six. The [remote service](../README.md#remote-clients) allows four or six according to your personal key. Anonymous tool discovery can list six tools but grants no access to documents. The names below are the server names before any client prefix. Arguments are required. The server rejects extra keys.
 
 | Tool | Example arguments | Result |
 | --- | --- | --- |
 | `connection_status` | `{}` | Connection summary and number of library entries. |
 | `search_documents` | `{"query":"review"}` | Up to 20 matching titles, one per line. A query may be empty or up to 100 characters. |
+| `list_documents` | `{"folder":"Projects/2026","page":1}` | The documents and folders directly inside one folder, 25 per page, folders first, each with its last modified date. Use `/` for the top level. Folder names are matched without regard to case. |
 | `read_annotations` | `{"title":"Design review","page":1}` | Page metadata in a text block and a PNG image block if ink exists. |
 | `send_to_remarkable` | `{"title":"Design review","text":"Review the prototype."}` | Upload a newly typeset PDF. |
 | `save_revision` | `{"original":"Design review","title":"Design review revised","text":"Review the updated prototype."}` | Check that the source exists, then upload the full replacement text under another title. |
