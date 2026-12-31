@@ -21,7 +21,7 @@ try {
           env: { HOME: home, USERPROFILE: home },
         }),
       );
-      assert.equal(c.getServerVersion().version, "1.0.0");
+      assert.equal(c.getServerVersion().version, "1.1.0");
       const { tools } = await c.listTools();
       assert.equal(tools.length, writes ? 5 : 3);
       assert.equal(tools.filter((x) => x.annotations.readOnlyHint).length, 3);

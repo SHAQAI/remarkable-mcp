@@ -12,7 +12,7 @@ Send a PDF to your reMarkable, mark it up by hand, then ask your AI assistant to
 <summary><strong>ChatGPT</strong> · Private plugin</summary>
 
 1. Open [Plugins](https://chatgpt.com/plugins) on the web and start a chat with **Plugin Creator**. This requires access to ChatGPT Sites and private publishing.
-2. Attach the [source ZIP](https://github.com/SHAQAI/remarkable-mcp/archive/refs/tags/v1.0.0.zip) and send the [setup prompt](docs/chatgpt.md#step-1-create-your-private-plugin).
+2. Attach the [source ZIP](https://github.com/SHAQAI/remarkable-mcp/archive/refs/tags/v1.1.0.zip) and send the [setup prompt](docs/chatgpt.md#step-1-create-your-private-plugin).
 3. Pair on your private page, then select **@remarkable** in a new chat.
 
 </details>
@@ -66,7 +66,7 @@ opencode mcp add remarkable --global --url https://remarkable-mcp.tiledmural256.
 1. With Node.js 22 or 24 and Git installed, run these commands on the machine that runs your client.
 
 ```sh
-git clone --branch v1.0.0 https://github.com/SHAQAI/remarkable-mcp.git
+git clone --branch v1.1.0 https://github.com/SHAQAI/remarkable-mcp.git
 cd remarkable-mcp
 npm ci --ignore-scripts
 npm run pair
