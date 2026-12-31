@@ -11,6 +11,7 @@ export {
 import { register, auth, session } from "rmapi-js";
 import html from "./index.html";
 import { remotePdfTool, checkFileArgs, fetchPdf, FileError } from "./file.js";
+import { keyFrom, findKey, createKey, keyInfo, deleteKeys } from "./keys.js";
 export { checkFileArgs, fetchPdf, FileError } from "./file.js";
 const listed = [...tools, remotePdfTool];
 const enc = new TextEncoder(),
@@ -69,7 +70,11 @@ export default {
   async fetch(req, env) {
     const site = new URL(req.url).origin;
     const path = new URL(req.url).pathname,
-      uid = req.headers.get("oai-authenticated-user-id");
+      remote = path === "/remote";
+    // The public /remote endpoint never trusts identity headers. It maps a
+    // personal key to the account that created it instead.
+    let uid = remote ? null : req.headers.get("oai-authenticated-user-id"),
+      writes = true;
     if (path === "/" && req.method === "GET")
       return new Response(html, {
         headers: {
@@ -80,8 +85,12 @@ export default {
       });
     if (req.method !== "POST") return new Response("", { status: 405 });
     let body = await req.json().catch(() => ({})),
-      rpc = path === "/mcp",
+      rpc = path === "/mcp" || remote,
       reply = (result) => json({ jsonrpc: "2.0", id: body.id, result });
+    if (remote) {
+      const found = await findKey(env, keyFrom(req));
+      if (found) ({ uid, writes } = found);
+    }
     if (rpc && body.method === "server/discover")
       return reply({
         supportedVersions: ["2026-07-28"],
@@ -93,9 +102,34 @@ export default {
         serverInfo: { name: "remarkable", version: manifest.version },
         capabilities: { tools: {} },
       });
-    if (rpc && body.method === "tools/list") return reply({ tools: listed });
+    if (rpc && body.method === "tools/list")
+      return reply({
+        tools: uid
+          ? listed.filter((t) => writes || t.annotations.readOnlyHint)
+          : listed,
+      });
     if (rpc && body.method?.startsWith("notifications/"))
       return new Response(null, { status: 202 });
+    if (remote && !uid)
+      return Response.json(
+        {
+          jsonrpc: "2.0",
+          id: body.id,
+          error: { code: -32001, message: "Invalid or expired personal key." },
+        },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
+    if (
+      body.method === "tools/call" &&
+      !writes &&
+      !listed.find((t) => t.name === body.params?.name)?.annotations.readOnlyHint
+    )
+      return reply({
+        content: [
+          { type: "text", text: "This key is read-only. Create a key with write access on the setup page." },
+        ],
+        isError: true,
+      });
     if (
       !uid ||
       (!rpc &&
@@ -112,6 +146,7 @@ export default {
       let store = await storage(env, uid);
       if (path === "/disconnect") {
         await store.clear();
+        await deleteKeys(env, uid);
         return answer("Local connection removed.");
       }
       if (path === "/pair") {
@@ -123,6 +158,17 @@ export default {
       }
       let token = await store.get();
       if (!token) return answer("Pair your account at " + site);
+      if (path === "/key") {
+        if (typeof body.writes !== "boolean")
+          return answer("Choose the permissions.", true);
+        const made = await createKey(env, uid, body.writes);
+        return json({
+          text: "Personal key created. Copy it now, because it is shown only once.",
+          isError: false,
+          linked: true,
+          ...made,
+        });
+      }
       stage = "reMarkable connection";
       const account = token.startsWith("{")
         ? JSON.parse(token)
@@ -155,7 +201,12 @@ export default {
 
       if (!rpc) {
         await api.listRefs();
-        return answer("Cloud connection verified.", false, true);
+        return json({
+          text: "Cloud connection verified.",
+          isError: false,
+          linked: true,
+          keyInfo: await keyInfo(env, uid),
+        });
       }
       if (body.method !== "tools/call")
         return json({

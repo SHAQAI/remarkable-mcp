@@ -58,7 +58,7 @@ Publish only to my account and keep the audience owner only.
 Verify tools/list and tell me the server version.
 ```
 
-Afterward, open a new chat in each client so it asks for the tool list again. If a client still shows the old tools, remove the connector and add it again with the same key. Do not replace the key, because that disconnects every app that uses it.
+The same Site also serves the `/remote` endpoint for other clients, and the setup page creates the personal keys it accepts. If you upgrade from a deployment whose keys were not created by this source, create a new key on the setup page and update every app that used the old one. Afterward, open a new chat in each client so it asks for the tool list again. If a client still shows the old tools, remove the connector and add it again with the same key. Do not replace the key, because that disconnects every app that uses it.
 
 ## Troubleshooting
 

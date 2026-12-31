@@ -15,6 +15,8 @@ The optional [remote service](https://remarkable-mcp.tiledmural256.chatgpt.site/
 
 Anyone holding the key can use its permissions. Use only a trusted client’s credential store. Personal keys are shared across clients you configure with that key. Replacing or disconnecting a key affects all of them. Never put it in a URL, prompt, screenshot or shared gateway. Meta does not review custom connectors.
 
+The `/remote` endpoint ignores identity headers sent by callers and accepts the key only in the `Authorization` or `X-Remarkable-Key` header, never in the URL. The server stores a SHA-256 digest of the key rather than the key itself, keeps one key per account and refuses writes when the key is read-only. Offering `/remote` to other people requires a Site that is reachable without ChatGPT sign-in. Before doing that, confirm that the platform overwrites the `oai-authenticated-user-id` header on every request, because the pairing and key pages trust it.
+
 ## Private ChatGPT deployment
 
 - The Worker depends on the platform to verify the caller and supply the site-scoped identity. Do not expose it directly on an unprotected host or accept caller-controlled identity headers. Keep the Site owner-only.
