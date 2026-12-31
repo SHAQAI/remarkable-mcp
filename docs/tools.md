@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Clients](clients.md) · [ChatGPT](chatgpt.md)
 
-The local default exposes three read tools. Local write mode and the hosted version expose five. The names below are the server names before any client prefix. Arguments are required. The server rejects extra keys.
+The local default exposes three read tools. Local write mode and the private ChatGPT plugin expose five. The [remote service](../README.md#remote-clients) allows three or five according to your personal key. Anonymous tool discovery can list five tools but grants no access to documents. The names below are the server names before any client prefix. Arguments are required. The server rejects extra keys.
 
 | Tool | Example arguments | Result |
 | --- | --- | --- |

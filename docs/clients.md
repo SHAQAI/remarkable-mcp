@@ -1,5 +1,7 @@
 # Local MCP clients
 
+Prefer to skip local installation? See [Meta Muse](../README.md#meta-muse) or [remote client setup](../README.md#remote-clients).
+
 [README](../README.md) · [ChatGPT](chatgpt.md) · [Tools and limits](tools.md)
 
 Follow the [local quickstart](../README.md#local-quickstart) through `npm run pair` once per operating-system account. Only pair in a trusted terminal. Keep the clone in a stable location. Run the commands below from the clone’s root.
