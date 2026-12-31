@@ -65,7 +65,7 @@ Ask **“Use remarkable to run connection_status. Return only the document count
 
 - **401 or missing key** — repeat step 2, then launch the client from that same terminal. Check the key has not expired or been replaced.
 - **Unknown command or flag** — check your client's version and the linked reference. Some clients use different configuration formats.
-- **Only three tools** — the key is read-only. Changing permissions requires replacing the key and updating all apps that use it.
+- **Only four tools** — the key is read-only. Changing permissions requires replacing the key and updating all apps that use it.
 - **Upload timed out** — search for the title before repeating a write.
 
 ## Other clients

@@ -24,8 +24,8 @@ try {
       );
       assert.equal(c.getServerVersion().version, "1.1.0");
       const { tools } = await c.listTools();
-      assert.equal(tools.length, writes ? 5 : 3);
-      assert.equal(tools.filter((x) => x.annotations.readOnlyHint).length, 3);
+      assert.equal(tools.length, writes ? 6 : 4);
+      assert.equal(tools.filter((x) => x.annotations.readOnlyHint).length, 4);
       const call = (name) => c.callTool({ name, arguments: {} });
       assert.match(
         (await call("connection_status")).content[0].text,
@@ -56,7 +56,7 @@ try {
       }),
     );
     const { tools } = await c.listTools();
-    assert.equal(tools.length, 6);
+    assert.equal(tools.length, 7);
     assert.ok(tools.some((x) => x.name === "send_pdf_file"));
     const out = await c.callTool({
       name: "send_pdf_file",
@@ -86,6 +86,30 @@ assert.match(
   /verified/,
 );
 console.log("MCP stdio and validation checks passed");
+const meta = {
+  a: { visibleName: "Projects", parent: "", type: "CollectionType" },
+  b: { visibleName: "2026", parent: "a", type: "CollectionType" },
+  c: { visibleName: "Timeline 2", parent: "b", type: "DocumentType", lastModified: "1798675200000" },
+  d: { visibleName: "Loose note", parent: "", type: "DocumentType" },
+  e: { visibleName: "Deleted", parent: "trash", type: "DocumentType" },
+};
+const tree = {
+  listRefs: async () => Object.keys(meta).map((id) => ({ id })),
+  raw: {
+    getEntries: async (ref) => ({ entries: [{ id: ref.id + ".metadata", ref }] }),
+    getText: async (entry) => JSON.stringify(meta[entry.ref.id]),
+  },
+};
+const list = async (folder, page = 1) =>
+  invoke(tree, "list_documents", { folder, page });
+let top = (await list("/")).content[0].text;
+assert.match(top, /^2 items\. Page 1 of 1\.\n\[folder\] Projects\nLoose note$/);
+assert.match((await list("projects/2026")).content[0].text, /^1 item\. .*\nTimeline 2 \(2026-12-31\)$/s);
+assert.equal((await list("Missing")).isError, true);
+assert.equal((await list("/", 2)).isError, true);
+assert.doesNotMatch(top, /Deleted/);
+assert.equal((await invoke(tree, "list_documents", { folder: "/", page: 0 })).isError, true);
+console.log("Listing checks passed");
 const library = {
   listRefs: async () => [{ id: "test" }],
   raw: {

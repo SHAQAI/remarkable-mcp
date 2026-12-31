@@ -149,13 +149,13 @@ Set the transport to stdio, command to the Node executable and arguments to the 
 
 ## Check the tools
 
-Ask “Use remarkable to check the connection, then search for a document titled Review sample.” Read-only mode exposes three tools. With writes enabled, you should see five. To test a write, ask “Send the text Hello to reMarkable as a new PDF titled Review sample.” Approve the action once and check [My files](https://app.remarkable.com/). If the upload times out, search before trying again.
+Ask “Use remarkable to check the connection, then search for a document titled Review sample.” Read-only mode exposes four tools. With writes enabled, you should see six. To test a write, ask “Send the text Hello to reMarkable as a new PDF titled Review sample.” Approve the action once and check [My files](https://app.remarkable.com/). If the upload times out, search before trying again.
 
 ## Troubleshooting
 
 | Symptom | Resolution |
 | --- | --- |
-| Only three tools appear | Read-only mode is active. Enable writes explicitly if you need them. |
+| Only four tools appear | Read-only mode is active. Enable writes explicitly if you need them. |
 | Module missing or Node not found | Run npm ci in the clone. Point the client at the absolute executable and script paths. |
 | The terminal appears idle after npm start | Normal. The server is waiting for MCP messages on stdin. Exit with Ctrl+C and use a client to launch it. |
 | Pairing works in one client only | Check the home directory and OS account. A container, WSL or remote host can have a separate home. Pair in the environment that executes Node. |
