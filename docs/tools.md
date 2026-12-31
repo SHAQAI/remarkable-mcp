@@ -31,7 +31,7 @@ The optional PDF lines are approximate positions from simple Helvetica content s
 
 ## Writing a document
 
-Use at most 110 characters for a new title and 30,000 for the full body. Standard Helvetica handles common Western European text. No Markdown parser, URL fetching, attachment upload or filesystem access is exposed as an MCP tool. The separate private web form accepts existing PDFs up to 8,000,000 bytes.
+Use at most 110 characters for a new title and 30,000 for the full body. The body is rendered as Markdown with standard PDF fonts: headings (`#` to `######`), `**bold**`, `*italic*`, `***both***`, `inline code`, fenced code blocks, bullet and numbered lists with indentation, block quotes, tables, horizontal rules and links (shown as text followed by the URL). Plain text still works, and each line keeps its own line break. Common Western European characters are supported, a few symbols such as arrows are replaced with ASCII, and anything else, including emoji, becomes `?`. Images are not fetched. No URL fetching, attachment upload or filesystem access is exposed as an MCP tool. The separate private web form accepts existing PDFs up to 8,000,000 bytes.
 
 Existing titles trigger a duplicate message. The check is best effort, so avoid simultaneous writes to the same title. After upload, the server looks for the returned document ID in a refreshed cloud index. It does not verify physical tablet sync. On an uncertain result, search before resending. A revision creates a new file from the text argument. It does not patch the source or copy its ink.
 
