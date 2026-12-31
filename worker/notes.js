@@ -1,5 +1,4 @@
-import pako from "pako";
-const { deflate } = pako;
+import { deflate } from "pako";
 import CRC from "crc-32";
 import { PDFDocument, decodePDFRawStream } from "pdf-lib";
 const join = (...parts) => {
