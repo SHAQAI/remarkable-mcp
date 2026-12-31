@@ -4,7 +4,7 @@ Send a PDF to your reMarkable, mark it up by hand, then ask your AI assistant to
 
 [![CI](https://github.com/SHAQAI/remarkable-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SHAQAI/remarkable-mcp/actions/workflows/ci.yml)
 
-[Tools](docs/tools.md) · [Privacy](SECURITY.md) · [Releases](https://github.com/SHAQAI/remarkable-mcp/releases) · [MIT](LICENSE)
+[Tools](docs/tools.md) · [Update a deployment](docs/chatgpt.md#update-a-deployment) · [Privacy](SECURITY.md) · [Releases](https://github.com/SHAQAI/remarkable-mcp/releases) · [MIT](LICENSE)
 
 ## Choose your app
 
@@ -14,6 +14,7 @@ Send a PDF to your reMarkable, mark it up by hand, then ask your AI assistant to
 1. Open [Plugins](https://chatgpt.com/plugins) on the web and start a chat with **Plugin Creator**. This requires access to ChatGPT Sites and private publishing.
 2. Attach the [source ZIP](https://github.com/SHAQAI/remarkable-mcp/archive/refs/tags/v1.1.0.zip) and send the [setup prompt](docs/chatgpt.md#step-1-create-your-private-plugin).
 3. Pair on your private page, then select **@remarkable** in a new chat.
+4. After each new release, [republish your Site](docs/chatgpt.md#update-a-deployment). Merging or downloading new code does not update it by itself.
 
 </details>
 

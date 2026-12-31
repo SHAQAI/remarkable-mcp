@@ -1,6 +1,6 @@
 # Connect Meta Muse to reMarkable
 
-**[Open the setup page](https://remarkable-mcp.tiledmural256.chatgpt.site/)** · [Open Meta Muse](https://muse.ai/) · [Privacy and permissions](../SECURITY.md#remote-service)
+**[Open the setup page](https://remarkable-mcp.tiledmural256.chatgpt.site/)** · [Open Meta Muse](https://muse.ai/) · [Privacy and permissions](../SECURITY.md#remote-service) · [Update a deployment](chatgpt.md#update-a-deployment)
 
 Already connected and working? **You are done.** After the server owner publishes a new version, open a new chat so Muse reloads the tools. If it still shows the old ones, remove the connector under **Settings → Connectors** and add it again with your saved key. Creating a replacement key disconnects every app using the previous one. If you have a saved key, skip to step 3.
 

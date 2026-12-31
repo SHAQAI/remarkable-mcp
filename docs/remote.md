@@ -1,6 +1,6 @@
 # Remote MCP setup
 
-[Codex CLI](#codex-cli) · [Claude Code](#claude-code) · [OpenCode](#opencode) · [Other clients](#other-clients) · [Meta Muse](muse.md) · [ChatGPT](chatgpt.md)
+[Codex CLI](#codex-cli) · [Claude Code](#claude-code) · [OpenCode](#opencode) · [Other clients](#other-clients) · [Meta Muse](muse.md) · [ChatGPT](chatgpt.md) · [Update a deployment](chatgpt.md#update-a-deployment)
 
 Use the hosted server without cloning this repository or installing Node.js. Install your chosen AI client first. If you prefer to run the server yourself, see [local setup](../README.md#local-quickstart).
 
