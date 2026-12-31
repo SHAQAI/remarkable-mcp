@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import app, { send, makePdf } from "./dist-test.mjs";
+import app, { send, makePdf, checkFileArgs, fetchPdf, FileError } from "./dist-test.mjs";
 let req = (method, headers = {}) =>
   app.fetch(
     new Request("https://example.org/mcp", {
@@ -14,7 +14,7 @@ let req = (method, headers = {}) =>
     }),
     {},
   );
-assert.equal((await (await req("tools/list")).json()).result.tools.length, 6);
+assert.equal((await (await req("tools/list")).json()).result.tools.length, 7);
 assert.equal((await req("tools/call")).status, 403);
 let bytes = await makePdf("Sample", "Cloud upload. Does it work? ".repeat(60));
 assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
@@ -147,6 +147,47 @@ const unlinked = await app.fetch(
 );
 assert.match((await unlinked.json()).result.content[0].text, /example.org/);
 console.log("Isolation checks passed");
+{
+  const listed = (await (await req("tools/list")).json()).result.tools;
+  const t = listed.find((x) => x.name === "send_pdf_file");
+  assert.deepEqual(t._meta["openai/fileParams"], ["file"]);
+  assert.deepEqual(t.inputSchema.$defs.OpenAIFile.required, ["download_url", "file_id"]);
+  const file = (download_url, extra = {}) => ({
+    title: "Timeline 2",
+    file: { download_url, file_id: "file_1", ...extra },
+  });
+  const url = checkFileArgs(file("https://files.example.org/a?sig=1"));
+  assert.equal(url.hostname, "files.example.org");
+  for (const bad of [
+    file("http://files.example.org/a"),
+    file("https://127.0.0.1/a"),
+    file("https://localhost/a"),
+    file("https://[::1]/a"),
+    file("https://user:pw@files.example.org/a"),
+    file("https://files.example.org/a", { mime_type: "image/png" }),
+    file("not a url"),
+    { title: "x" },
+    { ...file("https://files.example.org/a"), extra: 1 },
+  ])
+    assert.throws(() => checkFileArgs(bad), FileError);
+  const respond = (body, init = {}) => async () =>
+    new Response(body, { status: 200, ...init });
+  const pdf = await fetchPdf(url, respond("%PDF-1.4 sample"));
+  assert.equal(new TextDecoder().decode(pdf.slice(0, 5)), "%PDF-");
+  await assert.rejects(fetchPdf(url, respond("<html>")), FileError);
+  await assert.rejects(fetchPdf(url, respond("x", { status: 403 })), FileError);
+  await assert.rejects(
+    fetchPdf(url, respond(new Uint8Array(8000001).fill(37))),
+    FileError,
+  );
+  await assert.rejects(
+    fetchPdf(url, async () => {
+      throw new Error("network");
+    }),
+    FileError,
+  );
+}
+console.log("File upload checks passed");
 const init = await app.fetch(new Request("https://example.org/mcp", {
   method: "POST",
   body: JSON.stringify({

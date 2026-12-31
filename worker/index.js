@@ -10,6 +10,9 @@ export {
 } from "./tools.js";
 import { register, auth, session } from "rmapi-js";
 import html from "./index.html";
+import { remotePdfTool, checkFileArgs, fetchPdf, FileError } from "./file.js";
+export { checkFileArgs, fetchPdf, FileError } from "./file.js";
+const listed = [...tools, remotePdfTool];
 const enc = new TextEncoder(),
   bytes = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0)),
   b64 = (a) => btoa(String.fromCharCode(...new Uint8Array(a)));
@@ -90,7 +93,7 @@ export default {
         serverInfo: { name: "remarkable", version: manifest.version },
         capabilities: { tools: {} },
       });
-    if (rpc && body.method === "tools/list") return reply({ tools });
+    if (rpc && body.method === "tools/list") return reply({ tools: listed });
     if (rpc && body.method?.startsWith("notifications/"))
       return new Response(null, { status: 202 });
     if (
@@ -160,6 +163,18 @@ export default {
           id: body.id,
           error: { code: -32601, message: "Method not found" },
         });
+      if (name === "send_pdf_file") {
+        let pdf;
+        stage = "PDF download";
+        try {
+          pdf = await fetchPdf(checkFileArgs(a));
+        } catch (e) {
+          if (e instanceof FileError) return answer(e.message, true);
+          throw e;
+        }
+        stage = "upload";
+        return answer(await send(api, a.title.trim(), pdf));
+      }
       return reply(await invoke(api, name, a));
     } catch (e) {
       if (Number(e.status) === 429)
