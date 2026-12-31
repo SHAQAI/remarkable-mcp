@@ -148,6 +148,120 @@ const unlinked = await app.fetch(
 assert.match((await unlinked.json()).result.content[0].text, /example.org/);
 console.log("Isolation checks passed");
 {
+  // In-memory D1 stand-in for the two tables the Worker uses.
+  const links = new Map(),
+    keys = new Map();
+  const DB = {
+    prepare(sql) {
+      let args = [];
+      return {
+        bind(...v) {
+          args = v;
+          return this;
+        },
+        async run() {
+          if (sql.startsWith("INSERT OR REPLACE INTO links")) links.set(args[0], args[1]);
+          else if (sql.startsWith("DELETE FROM links")) links.delete(args[0]);
+          else if (sql.startsWith("DELETE FROM remote_keys")) {
+            for (const [d, r] of keys) if (r.uid === args[0]) keys.delete(d);
+          } else if (sql.startsWith("INSERT INTO remote_keys"))
+            keys.set(args[0], { uid: args[1], writes: args[2], created: args[3] });
+        },
+        async first() {
+          if (sql.startsWith("SELECT credential FROM links"))
+            return links.has(args[0]) ? { credential: links.get(args[0]) } : null;
+          if (sql.includes("FROM remote_keys WHERE digest=?")) return keys.get(args[0]) ?? null;
+          if (sql.includes("FROM remote_keys WHERE uid=?"))
+            return [...keys.values()].find((r) => r.uid === args[0]) ?? null;
+          return null;
+        },
+      };
+    },
+  };
+  const env = {
+    DB,
+    REMARKABLE_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
+  };
+  const page = (path, body, user = "user-a") =>
+    app.fetch(
+      new Request("https://example.org/" + path, {
+        method: "POST",
+        headers: {
+          "oai-authenticated-user-id": user,
+          origin: "https://example.org",
+          "x-remarkable": "1",
+        },
+        body: JSON.stringify(body),
+      }),
+      env,
+    );
+  const remote = (method, params = {}, headers = {}, url = "https://example.org/remote") =>
+    app.fetch(
+      new Request(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ jsonrpc: "2.0", id: 9, method, params }),
+      }),
+      env,
+    );
+  // A key needs a paired account.
+  assert.match((await (await page("key", { writes: false })).json()).text, /Pair your account/);
+  // Store a credential directly, the way a successful pairing would.
+  const enc = new TextEncoder();
+  const k = await crypto.subtle.importKey("raw", Buffer.from(env.REMARKABLE_KEY, "base64"), "AES-GCM", false, ["encrypt"]);
+  const seal = async (uid, text) => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(uid) }, k, enc.encode(text));
+    return Buffer.from(iv).toString("base64") + "." + Buffer.from(data).toString("base64");
+  };
+  links.set("user-a", await seal("user-a", "device-a"));
+  assert.match((await (await page("key", { writes: "yes" })).json()).text, /permissions/);
+  const ro = await (await page("key", { writes: false })).json();
+  assert.match(ro.key, /^rm1_[A-Za-z0-9_-]{43}$/);
+  assert.equal(ro.writes, false);
+  assert.equal(keys.size, 1);
+  assert.ok(![...keys.keys()].includes(ro.key));
+  const bearer = (key) => ({ authorization: "Bearer " + key });
+  // Discovery is public, but a read-only key only sees read tools.
+  assert.equal((await (await remote("tools/list")).json()).result.tools.length, 7);
+  assert.equal((await (await remote("tools/list", {}, bearer(ro.key))).json()).result.tools.length, 4);
+  // Calls need a valid key, and identity headers are ignored.
+  assert.equal((await remote("tools/call", { name: "connection_status" })).status, 401);
+  assert.equal(
+    (await remote("tools/call", { name: "connection_status" }, { "oai-authenticated-user-id": "user-a" })).status,
+    401,
+  );
+  assert.equal(
+    (await remote("tools/call", { name: "connection_status" }, {}, "https://example.org/remote?key=" + ro.key)).status,
+    401,
+  );
+  assert.equal((await remote("tools/call", { name: "connection_status" }, bearer("rm1_" + "a".repeat(43)))).status, 401);
+  // A read-only key cannot write.
+  const denied = await (
+    await remote("tools/call", { name: "send_to_remarkable", arguments: { title: "x", text: "y" } }, { "x-remarkable-key": ro.key })
+  ).json();
+  assert.equal(denied.result.isError, true);
+  assert.match(denied.result.content[0].text, /read-only/);
+  // Replacing the key revokes the previous one.
+  const rw = await (await page("key", { writes: true })).json();
+  assert.equal(keys.size, 1);
+  assert.equal((await remote("tools/call", { name: "connection_status" }, bearer(ro.key))).status, 401);
+  assert.equal((await (await remote("tools/list", {}, bearer(rw.key))).json()).result.tools.length, 7);
+  // The key maps to its own account. Without a credential it asks to pair.
+  links.delete("user-a");
+  const unpaired = await (await remote("tools/call", { name: "connection_status" }, bearer(rw.key))).json();
+  assert.match(unpaired.result.content[0].text, /Pair your account/);
+  // Keys expire after 90 days.
+  for (const r of keys.values()) r.created = Date.now() - 91 * 86400000;
+  assert.equal((await remote("tools/call", { name: "connection_status" }, bearer(rw.key))).status, 401);
+  // Disconnecting removes the key.
+  links.set("user-a", await seal("user-a", "device-a"));
+  for (const r of keys.values()) r.created = Date.now();
+  await page("disconnect", {});
+  assert.equal(keys.size, 0);
+}
+console.log("Remote key checks passed");
+{
   const listed = (await (await req("tools/list")).json()).result.tools;
   const t = listed.find((x) => x.name === "send_pdf_file");
   assert.deepEqual(t._meta["openai/fileParams"], ["file"]);

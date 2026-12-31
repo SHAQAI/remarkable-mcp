@@ -137,7 +137,11 @@
           required
           placeholder="••••••••"
         />
-        <button>Pair account</button>
+        <label
+          ><input type="checkbox" id="writes" /> Allow creating PDFs and saving
+          revisions</label
+        >
+        <button>Pair and create key</button>
       </form>
       <small
         >Pairing grants access to your library. The server encrypts the device
@@ -159,6 +163,31 @@
       <a href="https://app.remarkable.com/" target="_blank" rel="noopener"
         >Open my library ↗</a
       >
+    </article>
+    <article hidden id="keys">
+      <b>Personal key for other apps</b>
+      <p id="keystate"></p>
+      <div hidden id="newkey">
+        <p>Save this key in a password manager. It is shown only once.</p>
+        <input id="keyvalue" readonly autocomplete="off" />
+        <button type="button" id="copykey">Copy personal key</button>
+      </div>
+      <p>Server URL: <code id="remoteurl"></code></p>
+      <form id="keyform">
+        <label
+          ><input type="checkbox" id="rewrites" /> Allow creating PDFs and
+          saving revisions</label
+        >
+        <button>Replace key or change permissions</button>
+      </form>
+      <small
+        >Replacing the key disconnects every app that uses the previous
+        one.</small
+      >
+      <details>
+        <summary>Meta Muse</summary>
+        <button type="button" id="copymuse">Copy Muse instructions</button>
+      </details>
     </article>
     <button hidden id="remove" style="display: none">Disconnect</button>
     <footer>
@@ -190,8 +219,27 @@
             : "Pair your reMarkable";
         }
         el("remove").style.display = v.linked || v.isError ? "block" : "none";
+        el("keys").hidden = !v.linked;
+        if (v.key) {
+          el("keyvalue").value = v.key;
+          el("newkey").hidden = false;
+        }
+        if (v.keyInfo !== undefined || v.key) {
+          const k = v.key ? v : v.keyInfo;
+          el("keystate").textContent = !k
+            ? "No key yet."
+            : k.expired
+              ? "Key expired on " + k.expires + ". Replace it to continue."
+              : "Key active ✓ " +
+                (k.writes ? "Read and write" : "Read only") +
+                ", expires " +
+                k.expires +
+                ".";
+        }
+        return v;
       } catch {
         el("msg").textContent = "Open this page while signed in to ChatGPT.";
+        return null;
       } finally {
         document
           .querySelectorAll("button")
@@ -202,8 +250,35 @@
       e.preventDefault();
       const code = el("code").value.trim();
       el("code").value = "";
-      call("pair", { code });
+      const writes = el("writes").checked;
+      call("pair", { code }).then((v) => {
+        if (v && v.linked && !v.isError) call("key", { writes });
+      });
     };
+    el("keyform").onsubmit = (e) => {
+      e.preventDefault();
+      if (confirm("Replace the key? Apps using the current key stop working."))
+        call("key", { writes: el("rewrites").checked });
+    };
+    const remoteUrl = location.origin + "/remote";
+    el("remoteurl").textContent = remoteUrl;
+    el("copykey").onclick = () =>
+      navigator.clipboard.writeText(el("keyvalue").value);
+    el("copymuse").onclick = () =>
+      navigator.clipboard.writeText(
+        [
+          "Create a private custom connector called remarkable.",
+          "Use HTTPS POST to " + remoteUrl,
+          "Content-Type: application/json",
+          "Accept: application/json, text/event-stream",
+          'Discover the tools with {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}.',
+          "Collect the personal key only through the secure API key form.",
+          "Send it only in X-Remarkable-Key to the endpoint above.",
+          "Use tools/call with params.name and params.arguments.",
+          "Test connection_status only. Report the count without titles.",
+          "Ask for confirmation before writing anything.",
+        ].join("\n"),
+      );
     el("sendform").onsubmit = (e) => {
       e.preventDefault();
       let f = el("file").files[0];

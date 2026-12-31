@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Clients](clients.md) · [ChatGPT](chatgpt.md)
 
-The local default exposes four read tools. Local write mode exposes six, and the private ChatGPT plugin exposes seven because it adds `send_pdf_file` for attached files. The [remote service](../README.md#remote-clients) allows four or six according to your personal key. Anonymous tool discovery on the plugin can list seven tools but grants no access to documents. The names below are the server names before any client prefix. Arguments are required. The server rejects extra keys.
+The local default exposes four read tools. Local write mode exposes six, and the private ChatGPT plugin exposes seven because it adds `send_pdf_file` for attached files. The [remote service](../README.md#remote-clients) at `/remote` offers the same seven tools as the plugin, or the four read tools when your personal key is read-only. Anonymous tool discovery can list seven tools but grants no access to documents. The names below are the server names before any client prefix. Arguments are required. The server rejects extra keys.
 
 | Tool | Example arguments | Result |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Existing titles trigger a duplicate message. The check is best effort, so avoid 
 
 **Private ChatGPT plugin.** Attach the PDF in the chat and ask to send it, for example "Send the attached PDF to reMarkable as Timeline 2". The `send_pdf_file` tool declares its `file` argument in `openai/fileParams`, so ChatGPT passes a temporary download link with the arguments `{"title":"Timeline 2","file":{"download_url":"https://...","file_id":"file_..."}}`. The server downloads only over HTTPS, rejects local and IP addresses, stops after 8,000,000 bytes and checks the `%PDF-` header before uploading the file unchanged. Republish your Site after updating so ChatGPT sees the new tool.
 
-**Other remote clients.** Clients that cannot attach files should use **Upload a PDF up to 8 MB** on the setup page, which uploads the file unchanged. Afterward, ask the assistant to run `search_documents` with the title to confirm it arrived.
+**Other remote clients.** The `/remote` endpoint offers the same `send_pdf_file` tool, so clients that pass attached files through `openai/fileParams` can use it with a key that allows writes. Clients that cannot attach files should use **Upload a PDF up to 8 MB** on the setup page, which uploads the file unchanged. Afterward, ask the assistant to run `search_documents` with the title to confirm it arrived.
 
 ## Preview tool names
 
