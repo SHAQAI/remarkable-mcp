@@ -2,6 +2,8 @@
 
 Send a PDF to your reMarkable, mark it up by hand, then ask your AI assistant to read your notes and save a revised copy.
 
+[![CI](https://github.com/SHAQAI/remarkable-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SHAQAI/remarkable-mcp/actions/workflows/ci.yml)
+
 [Tools](docs/tools.md) · [Privacy](SECURITY.md) · [Releases](https://github.com/SHAQAI/remarkable-mcp/releases) · [MIT](LICENSE)
 
 ## Choose your app
@@ -82,3 +84,5 @@ npm run pair
 > Read my handwritten notes on page 1 of “Design review” and suggest edits.
 
 Independent project using the unofficial reMarkable Cloud API via [rmapi-js](https://github.com/erikbrinkman/rmapi-js).
+
+Not affiliated with, endorsed by or sponsored by reMarkable AS. reMarkable is a trademark of its owner. The unofficial cloud API may change or stop working without notice.

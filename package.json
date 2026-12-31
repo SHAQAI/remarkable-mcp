@@ -1,5 +1,6 @@
 {
   "name": "remarkable-mcp-source",
+  "description": "Independent MCP server for reMarkable: send PDFs, read handwritten annotations and save revised copies.",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,5 +22,20 @@
   "license": "MIT",
   "engines": {
     "node": ">=22"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SHAQAI/remarkable-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SHAQAI/remarkable-mcp/issues"
+  },
+  "homepage": "https://github.com/SHAQAI/remarkable-mcp#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "remarkable",
+    "pdf",
+    "annotations"
+  ]
 }
