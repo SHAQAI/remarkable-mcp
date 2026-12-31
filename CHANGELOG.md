@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/). Patch releases fix compatible bugs, minor releases add compatible features and major releases introduce breaking changes. Preview builds do not count as releases.
 
-## Unreleased
+## 1.4.0 — 2026-12-31
 
 - Add the `/remote` endpoint to the Worker so clients such as Meta Muse, Codex CLI, Claude Code and OpenCode get the same tools as the ChatGPT plugin, including `list_documents`, Markdown PDFs and `send_pdf_file`.
 - Add personal key management to the setup page. Keys start with `rm1_`, are stored only as a digest, can be read-only or allow writes and expire after 90 days. Replacing a key revokes the previous one.
