@@ -1,0 +1,18 @@
+# Copy to wrangler.toml and set database_id to the ID printed by
+# `npx wrangler d1 create remarkable-mcp`. wrangler.toml is not committed.
+name = "remarkable-mcp"
+main = "worker/main.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+STANDALONE = "1"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "remarkable-mcp"
+database_id = "YOUR_DATABASE_ID"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true

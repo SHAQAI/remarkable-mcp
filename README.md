@@ -4,7 +4,7 @@ Send a PDF to your reMarkable, mark it up by hand, then ask your AI assistant to
 
 [![CI](https://github.com/SHAQAI/remarkable-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SHAQAI/remarkable-mcp/actions/workflows/ci.yml)
 
-[Tools](docs/tools.md) · [Update a deployment](docs/chatgpt.md#update-a-deployment) · [Privacy](SECURITY.md) · [Releases](https://github.com/SHAQAI/remarkable-mcp/releases) · [MIT](LICENSE)
+[Tools](docs/tools.md) · [Update a deployment](docs/chatgpt.md#update-a-deployment) · [Host on Cloudflare](docs/cloudflare.md) · [Privacy](SECURITY.md) · [Releases](https://github.com/SHAQAI/remarkable-mcp/releases) · [MIT](LICENSE)
 
 ## Choose your app
 

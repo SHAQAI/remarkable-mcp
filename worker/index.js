@@ -13,6 +13,7 @@ import html from "./index.html";
 import { remotePdfTool, checkFileArgs, fetchPdf, FileError } from "./file.js";
 import { keyFrom, findKey, createKey, keyInfo, deleteKeys } from "./keys.js";
 export { checkFileArgs, fetchPdf, FileError } from "./file.js";
+export { createKey } from "./keys.js";
 const listed = [...tools, remotePdfTool];
 const enc = new TextEncoder(),
   bytes = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0)),
@@ -69,14 +70,21 @@ const json = (x) =>
 export default {
   async fetch(req, env) {
     const site = new URL(req.url).origin;
-    const path = new URL(req.url).pathname,
-      remote = path === "/remote";
+    // Standalone mode runs on a plain Workers host without ChatGPT sign-in.
+    // There, the personal key is the only identity, so /mcp behaves like
+    // /remote and identity headers are never read.
+    const standalone = env.STANDALONE === "1",
+      path = new URL(req.url).pathname,
+      remote = path === "/remote" || (standalone && path === "/mcp");
     // The public /remote endpoint never trusts identity headers. It maps a
     // personal key to the account that created it instead.
-    let uid = remote ? null : req.headers.get("oai-authenticated-user-id"),
+    let uid =
+        remote || standalone
+          ? null
+          : req.headers.get("oai-authenticated-user-id"),
       writes = true;
     if (path === "/" && req.method === "GET")
-      return new Response(html, {
+      return new Response(standalone ? html.replace("<html", '<html data-standalone="1"') : html, {
         headers: {
           "content-type": "text/html;charset=UTF-8",
           "Cache-Control": "no-store",
@@ -87,10 +95,10 @@ export default {
     let body = await req.json().catch(() => ({})),
       rpc = path === "/mcp" || remote,
       reply = (result) => json({ jsonrpc: "2.0", id: body.id, result });
-    if (remote) {
+    if (remote || (standalone && path !== "/pair")) {
       const found = await findKey(env, keyFrom(req));
       if (found) ({ uid, writes } = found);
-    }
+    } else if (standalone) uid = "acct_" + crypto.randomUUID();
     if (rpc && body.method === "server/discover")
       return reply({
         supportedVersions: ["2026-07-28"],
@@ -155,7 +163,18 @@ export default {
         stage = "pairing";
         const token = await register(body.code);
         await store.save(token);
+        if (standalone) {
+          const made = await createKey(env, uid, body.writes === true);
+          return json({
+            text: "Paired. Copy your personal key now, because it is shown only once.",
+            isError: false,
+            linked: true,
+            ...made,
+          });
+        }
       }
+      if (standalone && path === "/upload" && !writes)
+        return answer("This key is read-only. Replace it with a key that allows writes.", true);
       let token = await store.get();
       if (!token) return answer("Pair your account at " + site);
       if (path === "/key") {

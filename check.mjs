@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import app, { send, makePdf, checkFileArgs, fetchPdf, FileError } from "./dist-test.mjs";
+import app, { send, makePdf, checkFileArgs, fetchPdf, FileError, createKey } from "./dist-test.mjs";
 let req = (method, headers = {}) =>
   app.fetch(
     new Request("https://example.org/mcp", {
@@ -259,6 +259,50 @@ console.log("Isolation checks passed");
   for (const r of keys.values()) r.created = Date.now();
   await page("disconnect", {});
   assert.equal(keys.size, 0);
+
+  // Standalone mode: the key is the identity and identity headers are ignored.
+  const solo = { ...env, STANDALONE: "1" };
+  const home = await app.fetch(new Request("https://example.org/"), solo);
+  assert.match(await home.text(), /<html data-standalone="1"/);
+  const post = (path, body, headers = {}) =>
+    app.fetch(
+      new Request("https://example.org/" + path, {
+        method: "POST",
+        headers: { origin: "https://example.org", "x-remarkable": "1", ...headers },
+        body: JSON.stringify(body),
+      }),
+      solo,
+    );
+  const mcp = (method, params = {}, headers = {}) =>
+    post("mcp", { jsonrpc: "2.0", id: 5, method, params }, headers);
+  assert.equal((await (await mcp("tools/list")).json()).result.tools.length, 7);
+  links.set("user-a", await seal("user-a", "device-a"));
+  assert.equal(
+    (await mcp("tools/call", { name: "connection_status" }, { "oai-authenticated-user-id": "user-a" })).status,
+    401,
+  );
+  for (const path of ["key", "status", "disconnect", "upload"])
+    assert.equal((await post(path, { writes: true }, { "oai-authenticated-user-id": "user-a" })).status, 403);
+  // Pairing needs a valid code before any network call, and a cross-site form is rejected.
+  assert.match((await (await post("pair", { code: "bad" })).json()).text, /eight-character/);
+  assert.equal(
+    (await post("pair", { code: "abcd1234" }, { origin: "https://other.invalid" })).status,
+    403,
+  );
+  links.set("acct_test", await seal("acct_test", "device-b"));
+  const first = await createKey(solo, "acct_test", false);
+  const auth = { authorization: "Bearer " + first.key };
+  assert.equal((await (await mcp("tools/list", {}, auth)).json()).result.tools.length, 4);
+  const blocked = await (await post("upload", { title: "x", pdf: "JVBERi0=" }, auth)).json();
+  assert.match(blocked.text, /read-only/);
+  const second = await (await post("key", { writes: true }, auth)).json();
+  assert.match(second.key, /^rm1_/);
+  assert.equal((await mcp("tools/call", { name: "connection_status" }, auth)).status, 401);
+  const auth2 = { authorization: "Bearer " + second.key };
+  assert.equal((await (await mcp("tools/list", {}, auth2)).json()).result.tools.length, 7);
+  await post("disconnect", {}, auth2);
+  assert.equal(keys.size, 0);
+  assert.equal(links.has("acct_test"), false);
 }
 console.log("Remote key checks passed");
 {

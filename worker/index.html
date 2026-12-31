@@ -148,6 +148,19 @@
         credential. The pairing code is single-use.</small
       >
     </article>
+    <article hidden id="manage">
+      <form id="useform">
+        <label for="usekey">Already have a key? Paste it to manage it</label
+        ><input
+          id="usekey"
+          type="password"
+          autocomplete="off"
+          placeholder="rm1_…"
+          required
+        />
+        <button>Use key</button>
+      </form>
+    </article>
     <article hidden id="upload">
       <b>In ChatGPT</b>
       <p>
@@ -197,13 +210,21 @@
   </main>
   <script>
     const el = (id) => document.getElementById(id);
+    // In standalone mode the personal key is the identity. It is kept only in
+    // memory for this tab and sent in the Authorization header.
+    const standalone = document.documentElement.dataset.standalone === "1";
+    let currentKey = "";
     async function call(path, body = {}) {
       document.querySelectorAll("button").forEach((b) => (b.disabled = true));
       el("msg").textContent = "Please wait…";
       try {
         const res = await fetch("/" + path, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-remarkable": "1" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-remarkable": "1",
+            ...(currentKey ? { Authorization: "Bearer " + currentKey } : {}),
+          },
           body: JSON.stringify(body),
         });
         if (!res.ok) throw Error();
@@ -238,7 +259,9 @@
         }
         return v;
       } catch {
-        el("msg").textContent = "Open this page while signed in to ChatGPT.";
+        el("msg").textContent = standalone
+          ? "Check your personal key and try again."
+          : "Open this page while signed in to ChatGPT.";
         return null;
       } finally {
         document
@@ -251,14 +274,21 @@
       const code = el("code").value.trim();
       el("code").value = "";
       const writes = el("writes").checked;
-      call("pair", { code }).then((v) => {
-        if (v && v.linked && !v.isError) call("key", { writes });
-      });
+      if (standalone)
+        call("pair", { code, writes }).then((v) => {
+          if (v && v.key) currentKey = v.key;
+        });
+      else
+        call("pair", { code }).then((v) => {
+          if (v && v.linked && !v.isError) call("key", { writes });
+        });
     };
     el("keyform").onsubmit = (e) => {
       e.preventDefault();
       if (confirm("Replace the key? Apps using the current key stop working."))
-        call("key", { writes: el("rewrites").checked });
+        call("key", { writes: el("rewrites").checked }).then((v) => {
+          if (standalone && v && v.key) currentKey = v.key;
+        });
     };
     const remoteUrl = location.origin + "/remote";
     el("remoteurl").textContent = remoteUrl;
@@ -297,6 +327,15 @@
     el("remove").onclick = () => {
       if (confirm("Remove the stored device credential?")) call("disconnect");
     };
-    call("status");
+    el("useform").onsubmit = (e) => {
+      e.preventDefault();
+      currentKey = el("usekey").value.trim();
+      el("usekey").value = "";
+      call("status");
+    };
+    if (standalone) {
+      el("manage").hidden = false;
+      el("msg").textContent = "";
+    } else call("status");
   </script>
 </html>

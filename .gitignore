@@ -12,3 +12,6 @@ rmapi.conf
 .remarkable-mcp/
 .vscode/
 .cursor/
+
+wrangler.toml
+.wrangler/
