@@ -1,6 +1,6 @@
 # Security and privacy
 
-This project uses an unofficial cloud API. Review the provider’s terms and your organization’s data rules before pairing. Use only a trusted computer or an owner-only Site that you control.
+This project uses an unofficial cloud API. Review the provider’s terms and your organization’s data rules before pairing. Choose a deployment you trust.
 
 ## Local server
 
@@ -9,7 +9,13 @@ This project uses an unofficial cloud API. Review the provider’s terms and you
 - Read-only is the default. Enable `--allow-writes` only for clients you trust. Require explicit confirmation for writes. No tool deletes or replaces cloud documents.
 - Stop clients, run `npm run unpair` and revoke the device in the official reMarkable account. Deleting a local file does not revoke a remote credential.
 
-## Hosted deployment
+## Remote service
+
+The optional [remote service](https://remarkable-mcp.tiledmural256.chatgpt.site/) uses ChatGPT sign-in to manage pairing. Your client sends a personal key on each request. The service processes your requests and documents in memory. It retains an encrypted device credential, a key digest, a pseudonymous account ID, timestamps and permissions until disconnection or replacement. Access expires after 90 days. Expiration alone does not delete the stored record.
+
+Anyone holding the key can use its permissions. Use only a trusted client’s credential store. Personal keys are shared across clients you configure with that key. Replacing or disconnecting a key affects all of them. Never put it in a URL, prompt, screenshot or shared gateway. Meta does not review custom connectors.
+
+## Private ChatGPT deployment
 
 - The Worker depends on the platform to verify the caller and supply the site-scoped identity. Do not expose it directly on an unprotected host or accept caller-controlled identity headers. Keep the Site owner-only.
 - D1 stores a user ID and a device credential with temporary session data, encrypted using AES-GCM with the user ID as associated data. The operator controls the server-side secret. Never share that secret, credentials, database exports or deployment metadata.

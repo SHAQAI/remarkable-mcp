@@ -1,26 +1,47 @@
 # remarkable MCP
 
-**First public release · 1.0.0** · [Release notes](CHANGELOG.md)
+Send a draft to your reMarkable, mark it up by hand and ask your AI assistant to read your notes. Save a revised PDF without changing the original.
 
-Send a draft to your reMarkable, mark it up by hand, and ask your AI assistant to read the annotations. Save the revised text as a separate PDF while keeping the annotated original.
+[Release 1.0.0](https://github.com/SHAQAI/remarkable-mcp/releases/tag/v1.0.0) · [Tool reference](docs/tools.md) · [Privacy and security](SECURITY.md) · [MIT license](LICENSE)
 
-[ChatGPT](docs/chatgpt.md) · [Codex](docs/clients.md#codex) · [OpenCode](docs/clients.md#opencode) · [Claude Code](docs/clients.md#claude-code) · [Claude Desktop](docs/clients.md#claude-desktop) · [All clients](docs/clients.md) · [Tool reference](docs/tools.md) · [Security](SECURITY.md)
+## Choose your app
 
-Independent, MIT-licensed software. Uses the unofficial reMarkable Cloud API through [rmapi-js](https://github.com/erikbrinkman/rmapi-js). No affiliation with reMarkable or OpenAI.
+**Start with one row.** Each guide explains where to click or run commands, which key to use and how to verify the connection.
 
-## Choose a setup
-
-| Where you work | Install | How it connects |
+| App | Setup guide | Where to start |
 | --- | --- | --- |
-| ChatGPT on the web or phone | [Create your own private plugin](docs/chatgpt.md) | ChatGPT Sites hosts the server and pairing page. |
-| Codex CLI, OpenCode, Claude Code | [Start locally](#local-quickstart) | Your client launches Node.js over standard input and output (stdio). |
-| Claude Desktop, Cursor, VS Code, Gemini CLI, Cline, Zed, Devin Local | [Start locally](#local-quickstart), then [configure your client](docs/clients.md) | Use the same local installation across clients on one machine. |
+| ChatGPT | [Create or use a private plugin](docs/chatgpt.md) | ChatGPT web · Plugin Creator and Sites access required for setup |
+| Meta Muse | [Add a custom connector](docs/muse.md) | Browser and Muse chat · no terminal |
+| Codex CLI | [Connect by URL](docs/remote.md) · [Local option](docs/clients.md#codex) | Terminal on your computer or VPS |
+| Claude Code | [Connect by URL](docs/remote.md) · [Local option](docs/clients.md#claude-code) | Terminal on your computer or VPS |
+| OpenCode | [Connect by URL](docs/remote.md) · [Local option](docs/clients.md#opencode) | Terminal on your computer or VPS |
+| Claude Desktop | [Configure the desktop app](docs/clients.md#claude-desktop) | Settings → Developer → Edit Config |
+| Cursor, Gemini CLI, Cline, VS Code, Zed and Devin Local | [Client-specific instructions](docs/clients.md) | Local installation and client settings |
+| Other HTTP clients | [Endpoint and authentication](docs/remote.md#other-clients) | Streamable HTTP and a secure header |
 
-Each installation uses your own reMarkable account. This repository provides source code. There is no shared pairing service, public MCP endpoint or one-click directory installation.
+## ChatGPT
 
-[Why isn’t this in the public ChatGPT directory?](docs/chatgpt.md#public-directory)
+1. **Open [Plugins](https://chatgpt.com/plugins)** in a desktop browser. If you already have the personal plugin, skip to step 3.
+2. **Create your own private plugin** using the [source ZIP and copyable setup prompt](docs/chatgpt.md#step-1-create-your-private-plugin). Pair reMarkable on the private page ChatGPT creates for you.
+3. **Start a new chat**, select `@remarkable` and ask for the document count. [Troubleshooting](docs/chatgpt.md#troubleshooting)
+
+## Meta Muse
+
+1. **[Sign in to manage your key](https://remarkable-mcp.tiledmural256.chatgpt.site/)**. ChatGPT verifies your identity on the setup page. Muse is where you will use the key.
+2. **Pair reMarkable.** Enter the eight-character code on the setup page. For PDF uploads, check **Allow creating PDFs and saving revisions**. Select **Pair and create key** and save the personal key.
+3. **Add it in Muse.** Select **Copy Muse instructions** on the setup page. Send those instructions in Muse. Select **Connect → Continue**, paste your saved key in the secure **API key** field and select **Add**. [Full Muse guide](docs/muse.md)
+
+## Remote clients
+
+1. **[Get a personal key](https://remarkable-mcp.tiledmural256.chatgpt.site/)** or reuse your saved key. Replacing it disconnects apps that use the previous key.
+2. **[Load it in your terminal](docs/remote.md#step-2-load-the-key-in-your-terminal)** and run the registration command for [Codex](docs/remote.md#codex-cli), [Claude Code](docs/remote.md#claude-code) or [OpenCode](docs/remote.md#opencode).
+3. **Launch your client in that terminal** and ask “Use remarkable to check my connection. Return only the document count.”
+
+> **Keep credentials out of chat.** The eight-character code pairs a device. The personal key beginning with `rm1_` authorizes remote clients. Neither is an Arcade API key. Arcade is optional.
 
 ## Local quickstart
+
+Use this route only if you want to run the MCP server yourself. Remote users can skip to [Try a review cycle](#try-a-review-cycle).
 
 ### 1. Install and pair once
 
@@ -37,47 +58,13 @@ npm run pair
 
 Open [the official pairing page](https://my.remarkable.com/device/browser/connect). Sign in with your usual account, including Google if applicable. Paste the eight-character code into the hidden **terminal prompt** and press Enter. Keep the code out of chats, shell commands and configuration files.
 
-### 2. Add remarkable to your client
+### 2. Register your client
 
-Run **one** command from inside the `remarkable-mcp` folder in Bash or zsh. Choose your access level before registering. [Windows PowerShell instructions](docs/clients.md#windows-powershell) are available.
+Open the [local client guide](docs/clients.md) and follow the section for your app. Choose read-only access or explicitly enable PDF creation with `--allow-writes`.
 
-**[Codex](docs/clients.md#codex)**
+### 3. Verify access
 
-```sh
-# Read only
-codex mcp add remarkable -- node "$PWD/local/server.mjs" serve
-
-# Or enable PDF creation and revisions
-codex mcp add remarkable -- node "$PWD/local/server.mjs" serve --allow-writes
-```
-
-**[Claude Code](docs/clients.md#claude-code)**
-
-```sh
-# Read only
-claude mcp add --transport stdio --scope user remarkable -- node "$PWD/local/server.mjs" serve
-
-# Or enable PDF creation and revisions
-claude mcp add --transport stdio --scope user remarkable -- node "$PWD/local/server.mjs" serve --allow-writes
-```
-
-**[OpenCode](docs/clients.md#opencode)**
-
-```sh
-# Read only
-opencode mcp add remarkable -- node "$PWD/local/server.mjs" serve
-
-# Or enable PDF creation and revisions
-opencode mcp add remarkable -- node "$PWD/local/server.mjs" serve --allow-writes
-```
-
-**Using a desktop app?** Follow the setup for [Claude Desktop](docs/clients.md#claude-desktop), [Cursor, Gemini CLI or Cline](docs/clients.md#cursor-gemini-cli-and-cline), [VS Code](docs/clients.md#vs-code-with-github-copilot) or [Zed](docs/clients.md#zed). For [ChatGPT](docs/chatgpt.md), use a private installation.
-
-Already added the server? Edit its existing arguments instead of adding it twice. Keep per-call approvals enabled. The write flag enables creating new PDFs from text and saving separate revisions. It does not grant access to arbitrary local files.
-
-### 3. Verify the connection
-
-Restart the client. Check `/mcp` in Codex or Claude Code, or run `opencode mcp list` in a terminal. Ask **“Use remarkable to run connection_status. Return only the document count.”** A count, even zero, confirms cloud access. If the tool is missing, [check the client configuration](docs/clients.md#troubleshooting).
+Restart the client and ask it to check the reMarkable connection. [Troubleshoot local setup](docs/clients.md#troubleshooting).
 
 ## Try a review cycle
 
@@ -108,3 +95,5 @@ There are no delete, overwrite or arbitrary file-reading tools. The private Site
 - Using an early preview? See the [tool migration table](docs/tools.md#preview-tool-names). Your existing hosted plugin stays on its deployed version until you redeploy it.
 
 [Installation troubleshooting](docs/clients.md#troubleshooting) · [Development and tests](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+
+Independent software using the unofficial reMarkable Cloud API via [rmapi-js](https://github.com/erikbrinkman/rmapi-js). No affiliation with reMarkable, Meta, Anthropic or OpenAI.
