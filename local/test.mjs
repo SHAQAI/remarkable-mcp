@@ -22,7 +22,7 @@ try {
           env: { HOME: home, USERPROFILE: home },
         }),
       );
-      assert.equal(c.getServerVersion().version, "1.3.0");
+      assert.equal(c.getServerVersion().version, "1.4.0");
       const { tools } = await c.listTools();
       assert.equal(tools.length, writes ? 6 : 4);
       assert.equal(tools.filter((x) => x.annotations.readOnlyHint).length, 4);
