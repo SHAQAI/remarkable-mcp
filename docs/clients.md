@@ -6,6 +6,8 @@ Prefer to skip local installation? See [Meta Muse](../README.md#meta-muse) or [r
 
 Follow the [local quickstart](../README.md#local-quickstart) through `npm run pair` once per operating-system account. Only pair in a trusted terminal. Keep the clone in a stable location. Run the commands below from the clone’s root.
 
+To also upload finished PDFs unchanged, add `--pdf-dir <folder>` after `--allow-writes`. See [Uploading an existing PDF](tools.md#uploading-an-existing-pdf).
+
 The default is **read-only**. Choose one access level per client. To enable the two PDF tools, append `--allow-writes` after `serve`. For JSON, add it as one extra string in the argument array. Restart the client after editing. Merge entries into existing files to keep other servers.
 
 ## Paths on Windows, macOS and Linux

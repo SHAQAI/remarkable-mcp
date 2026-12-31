@@ -9,7 +9,8 @@ import { register, remarkable } from "rmapi-js";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { mkdir, readFile, writeFile, rm, stat } from "node:fs/promises";
-import { tools, invoke } from "../worker/tools.js";
+import { tools, invoke, send } from "../worker/tools.js";
+import { pdfTool, checkArgs, readPdf, PdfError } from "./pdf.mjs";
 
 const dir = join(homedir(), ".remarkable-mcp");
 const file = join(dir, "device");
@@ -58,11 +59,22 @@ async function pair() {
     "Paired. Use connection_status in your client to verify access.",
   );
 }
+function options() {
+  const out = { writes: false, pdfDir: null };
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--allow-writes") out.writes = true;
+    else if (args[i] === "--pdf-dir" && args[i + 1] && !out.pdfDir)
+      out.pdfDir = args[++i];
+    else return null;
+  }
+  return out.pdfDir && !out.writes ? null : out;
+}
 async function serve() {
-  const allowWrites = args.includes("--allow-writes");
+  const { writes: allowWrites, pdfDir } = options();
   const visible = tools.filter(
     (t) => allowWrites || t.annotations.readOnlyHint,
   );
+  if (pdfDir) visible.push(pdfTool);
   const server = new Server(
     { name: "remarkable", version: manifest.version },
     { capabilities: { tools: {} } },
@@ -75,6 +87,17 @@ async function serve() {
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     if (!visible.some((t) => t.name === params.name))
       return fail("Unknown or disabled tool. Writes require --allow-writes.");
+    let data;
+    if (params.name === "send_pdf_file") {
+      try {
+        checkArgs(params.arguments);
+        data = await readPdf(pdfDir, params.arguments.filename);
+      } catch (e) {
+        return fail(
+          e instanceof PdfError ? e.message : "Unable to read the PDF file.",
+        );
+      }
+    }
     try {
       const device = await readFile(file, "utf8");
       if (!api || api.device !== device || Date.now() > until) {
@@ -83,6 +106,23 @@ async function serve() {
       }
       // Re-read the root so edits made on the tablet appear in this session.
       await api.client.listRefs(true);
+      if (data)
+        try {
+          return {
+            content: [
+              {
+                type: "text",
+                text: await send(
+                  api.client,
+                  params.arguments.title.trim(),
+                  data,
+                ),
+              },
+            ],
+          };
+        } catch {
+          return fail("Failed during upload. Check the library before retrying.");
+        }
       return await invoke(api.client, params.name, params.arguments);
     } catch (e) {
       api = null;
@@ -102,11 +142,10 @@ try {
     console.error(
       "Local credential removed. Revoke the device in your reMarkable account.",
     );
-  } else if (mode === "serve" && args.every((x) => x === "--allow-writes"))
-    await serve();
+  } else if (mode === "serve" && options()) await serve();
   else
     throw Error(
-      "Usage: node local/server.mjs [pair | unpair | serve [--allow-writes]]",
+      "Usage: node local/server.mjs [pair | unpair | serve [--allow-writes [--pdf-dir <folder>]]]",
     );
 } catch (e) {
   console.error(e.code ? "Local operation failed: " + e.code : e.message);
