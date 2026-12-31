@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/). Patch releases fix compatible bugs, minor releases add compatible features and major releases introduce breaking changes. Preview builds do not count as releases.
 
-## Unreleased
+## 1.3.0 — 2026-12-31
 
 - Add `send_pdf_file` to the private ChatGPT plugin. A PDF attached in the chat is uploaded unchanged, keeping its layout. ChatGPT passes the file through `openai/fileParams`.
 

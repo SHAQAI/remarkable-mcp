@@ -195,4 +195,4 @@ const init = await app.fetch(new Request("https://example.org/mcp", {
     params: { protocolVersion: "2025-06-18" }
   })
 }), {});
-assert.equal((await init.json()).result.serverInfo.version, "1.2.0");
+assert.equal((await init.json()).result.serverInfo.version, "1.3.0");
