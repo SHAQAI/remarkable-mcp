@@ -35,6 +35,14 @@ Use at most 110 characters for a new title and 30,000 for the full body. The bod
 
 Existing titles trigger a duplicate message. The check is best effort, so avoid simultaneous writes to the same title. After upload, the server looks for the returned document ID in a refreshed cloud index. It does not verify physical tablet sync. On an uncertain result, search before resending. A revision creates a new file from the text argument. It does not patch the source or copy its ink.
 
+## Uploading an existing PDF
+
+`send_to_remarkable` builds a new PDF from text, so it cannot keep the layout of a document you already have. To upload a finished PDF exactly as it is, use one of these two routes.
+
+**Local server.** Start the server with `--allow-writes --pdf-dir <folder>`, for example `node local/server.mjs serve --allow-writes --pdf-dir ~/remarkable-outbox`. This adds a sixth tool, `send_pdf_file`, with the arguments `{"title":"Timeline 2","filename":"timeline2.pdf"}`. The server reads only a `.pdf` file that sits directly in that folder, so names with a path and symbolic links that leave the folder are rejected. The file must start with `%PDF-` and be at most 8,000,000 bytes. The duplicate title check and the upload verification are the same as for the other write tools. Without `--pdf-dir` the tool does not exist, and the option requires `--allow-writes`.
+
+**Remote service.** Tools cannot receive files, so open the setup page, sign in and use **Upload a PDF up to 8 MB**. That form uploads the file unchanged. Afterward, ask the assistant to run `search_documents` with the title to confirm it arrived.
+
 ## Preview tool names
 
 Release 1.0.0 uses English MCP tool names and arguments. Refresh tool discovery and update prompts or scripts. Keep your existing private project ID, binding and encryption secret if upgrading a hosted preview. Local pairing is separate.

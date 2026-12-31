@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/). Patch releases fix compatible bugs, minor releases add compatible features and major releases introduce breaking changes. Preview builds do not count as releases.
 
+## Unreleased
+
+- Add the local `send_pdf_file` tool, enabled with `--allow-writes --pdf-dir <folder>`, to upload an existing PDF unchanged.
+
 ## 1.1.0 — 2026-12-31
 
 - Format the text of `send_to_remarkable` and `save_revision` as Markdown: headings, bold, italic, inline code, code blocks, bullet and numbered lists, quotes, tables and horizontal rules. Plain text keeps working.

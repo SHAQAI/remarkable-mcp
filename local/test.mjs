@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { invoke } from "../worker/tools.js";
+import { readPdf, PdfError } from "./pdf.mjs";
 const home = await mkdtemp(join(tmpdir(), "remarkable-test-"));
 try {
   for (const writes of [false, true]) {
@@ -35,6 +36,37 @@ try {
     } finally {
       await c.close();
     }
+  }
+  const folder = await mkdtemp(join(tmpdir(), "remarkable-pdf-"));
+  const c = new Client({ name: "test", version: "1.1.0" });
+  try {
+    await writeFile(join(folder, "ok.pdf"), "%PDF-1.4\nbody");
+    await writeFile(join(folder, "fake.pdf"), "not a pdf at all");
+    await writeFile(join(folder, "notes.txt"), "%PDF-1.4");
+    await writeFile(join(home, "outside.pdf"), "%PDF-1.4\nsecret");
+    await symlink(join(home, "outside.pdf"), join(folder, "link.pdf"));
+    assert.deepEqual([...(await readPdf(folder, "ok.pdf"))].slice(0, 5), [37, 80, 68, 70, 45]);
+    for (const bad of ["fake.pdf", "notes.txt", "link.pdf", "missing.pdf", "../outside.pdf", "sub/ok.pdf", " "])
+      await assert.rejects(readPdf(folder, bad), PdfError);
+    await c.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: ["local/server.mjs", "serve", "--allow-writes", "--pdf-dir", folder],
+        env: { HOME: home, USERPROFILE: home },
+      }),
+    );
+    const { tools } = await c.listTools();
+    assert.equal(tools.length, 6);
+    assert.ok(tools.some((x) => x.name === "send_pdf_file"));
+    const out = await c.callTool({
+      name: "send_pdf_file",
+      arguments: { title: "T", filename: "../outside.pdf" },
+    });
+    assert.equal(out.isError, true);
+    assert.match(out.content[0].text, /without a path/);
+  } finally {
+    await c.close();
+    await rm(folder, { recursive: true, force: true });
   }
 } finally {
   await rm(home, { recursive: true, force: true });
