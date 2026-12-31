@@ -18,6 +18,31 @@ assert.equal((await (await req("tools/list")).json()).result.tools.length, 5);
 assert.equal((await req("tools/call")).status, 403);
 let bytes = await makePdf("Sample", "Cloud upload. Does it work? ".repeat(60));
 assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
+{
+  const { PDFDocument } = await import("pdf-lib");
+  const md = [
+    "# Title",
+    "Some **bold**, *italic*, ***both*** and `code` with [a link](https://example.org).",
+    "- item",
+    "  - nested",
+    "1. first",
+    "> quote",
+    "---",
+    "```",
+    "x".repeat(200),
+    "```",
+    "| a | b |",
+    "| - | - |",
+    "| 1 | 2 |",
+    "Emoji \u{1F600} arrow \u2192 unknown \u4e2d ".repeat(3),
+    "word".repeat(120),
+    ...Array.from({ length: 80 }, (_, n) => "- line " + n),
+  ].join("\n");
+  const out = await makePdf("Markdown", md);
+  const parsed = await PDFDocument.load(out);
+  assert.ok(parsed.getPageCount() > 1);
+  assert.equal((await PDFDocument.load(await makePdf("Empty", ""))).getPageCount(), 1);
+}
 let api = {
   raw: {
     getEntries: async () => ({ entries: [{ id: "a.metadata" }] }),
