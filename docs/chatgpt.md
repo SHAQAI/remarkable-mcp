@@ -45,6 +45,21 @@ Ask “Send the words Test page to reMarkable as a PDF named Review sample.” A
 
 The hosted server exposes writes by default. Keep confirmation prompts enabled. Sending an existing PDF uses **Upload a PDF** on your own private page. The chat tool accepts text only.
 
+## Update a deployment
+
+Changes merged to GitHub do not reach your Site on their own, so republish it after every release. Download the source ZIP of the new [release](https://github.com/SHAQAI/remarkable-mcp/releases), start a chat with `@plugin-creator` in the project that owns the Site and attach the ZIP. Send the prompt below. Keeping the existing project ID, D1 binding and `REMARKABLE_KEY` is what preserves current pairings and personal keys, so never create a new Site or secret for an update.
+
+```text
+Update my existing private Site remarkable from the attached source.
+Keep the same project ID, the D1 binding DB and the REMARKABLE_KEY secret.
+Do not create a new Site or generate a new secret.
+Run npm ci --ignore-scripts, npm test and npm run build.
+Publish only to my account and keep the audience owner only.
+Verify tools/list and tell me the server version.
+```
+
+Afterward, open a new chat in each client so it asks for the tool list again. If a client still shows the old tools, remove the connector and add it again with the same key. Do not replace the key, because that disconnects every app that uses it.
+
 ## Troubleshooting
 
 | Symptom | Check |

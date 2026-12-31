@@ -2,7 +2,7 @@
 
 **[Open the setup page](https://remarkable-mcp.tiledmural256.chatgpt.site/)** · [Open Meta Muse](https://muse.ai/) · [Privacy and permissions](../SECURITY.md#remote-service)
 
-Already connected and working? **You are done.** Creating a replacement key disconnects every app using the previous one. If you have a saved key, skip to step 3.
+Already connected and working? **You are done.** After the server owner publishes a new version, open a new chat so Muse reloads the tools. If it still shows the old ones, remove the connector under **Settings → Connectors** and add it again with your saved key. Creating a replacement key disconnects every app using the previous one. If you have a saved key, skip to step 3.
 
 ## Step 1. Sign in to manage your key
 
